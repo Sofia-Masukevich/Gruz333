@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Gruz | Биржа грузоперевозок</title>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link rel="stylesheet" href="/css/main.css">
+	</head>
+	<body data-page="home">
+
+		<header class="bg-white border-bottom py-2">
+			<div class="container">
+				<div class="d-flex flex-wrap align-items-center justify-content-between">
+					<a href="/" class="h3 m-0 fw-bold text-primary text-decoration-none">Gruz</a>
+					<nav class="d-flex flex-wrap gap-2 align-items-center">
+						<a href="/" class="nav-link px-3 py-2 rounded-4 active fw-medium">Главная</a>
+						<a href="find.html" class="nav-link px-3 py-2 rounded-4 from-index">Найти машину или груз</a>
+						<a href="add-vehicle.html" class="nav-link px-3 py-2 rounded-4 from-index">Добавить машину</a>
+						<a href="add-cargo.html" class="nav-link px-3 py-2 rounded-4 from-index">Добавить груз</a>
+						<a href="requests.html" class="nav-link px-3 py-2 rounded-4 from-index">Заявки</a>
+						<a href="profile.html" class="nav-link px-3 py-2 rounded-4 from-index">Личный кабинет</a>
+						<div id="authButtons" class="d-flex gap-2">
+							<button id="showLogin" class="btn btn-outline-primary px-3 py-2">Вход</button>
+							<button id="showRegister" class="btn btn-outline-primary px-3 py-2">Регистрация</button>
+						</div>
+						<button id="logoutBtn" class="btn btn-outline-danger px-3 py-2" style="display: none;">Выйти</button>
+					</nav>
+				</div>
+			</div>
+		</header>
+
+		<div id="modalContainer" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1050;">
+			<div id="modalOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);"></div>
+			<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; max-width: 500px;">
+				
+				<div id="loginForm" class="auth-form bg-white rounded-3 shadow-lg p-4 active">
+					<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+						<h2 class="h4 m-0 fw-bold text-primary">Вход</h2>
+						<button type="button" class="close-btn btn-close"></button>
+					</div>
+					<form id="loginFormElement">
+						<div class="mb-3">
+							<label for="loginEmail" class="form-label fw-medium">Email *</label>
+							<input type="email" id="loginEmail" class="form-control" required>
+						</div>
+						<div class="mb-4">
+							<label for="loginPassword" class="form-label fw-medium">Пароль *</label>
+							<input type="password" id="loginPassword" class="form-control" required>
+						</div>
+						<button type="submit" class="btn btn-primary w-100 mb-3 py-2">Войти</button>
+						<div class="text-center">
+							<a href="#" id="toRegister" class="text-primary small">Нет аккаунта? Регистрация</a>
+						</div>
+					</form>
+				</div>
+
+				<div id="registerForm" class="auth-form bg-white rounded-3 shadow-lg p-4" style="display: none;">
+					<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+						<h2 class="h4 m-0 fw-bold text-primary">Регистрация</h2>
+						<button type="button" class="close-btn btn-close"></button>
+					</div>
+					<form id="registerFormElement">
+						<div class="mb-3">
+							<label for="regEmail" class="form-label fw-medium">Email *</label>
+							<input type="email" id="regEmail" class="form-control" required>
+						</div>
+						<div class="mb-3">
+							<label for="regPhone" class="form-label fw-medium">Телефон *</label>
+							<input type="tel" id="regPhone" class="form-control" required>
+						</div>
+						<div class="mb-3">
+							<label for="regCompany" class="form-label fw-medium">Название компании *</label>
+							<input type="text" id="regCompany" class="form-control" required>
+						</div>
+						<div class="mb-3">
+							<label for="regRole" class="form-label fw-medium">Роль *</label>
+							<select id="regRole" class="form-select" required>
+								<option value="">Выберите роль</option>
+								<option value="shipper">Грузоотправитель</option>
+								<option value="carrier">Перевозчик</option>
+								<option value="forwarder">Экспедитор</option>
+							</select>
+						</div>
+						<div class="mb-3">
+							<label for="regPassword" class="form-label fw-medium">Пароль *</label>
+							<input type="password" id="regPassword" class="form-control" required>
+						</div>
+						<div id="carrierFields" class="mb-3" style="display: none;">
+							<h3 class="h6 fw-bold mb-2">Информация о транспорте</h3>
+							<div class="mb-2">
+								<label for="regVehicleType" class="form-label small">Тип транспорта</label>
+								<input type="text" id="regVehicleType" class="form-control" placeholder="Газель, фура, тент">
+							</div>
+							<div class="mb-2">
+								<label for="regLicensePlate" class="form-label small">Гос. номер</label>
+								<input type="text" id="regLicensePlate" class="form-control" placeholder="1234 AB-7">
+							</div>
+						</div>
+						<div id="shipperFields" class="mb-3" style="display: none;">
+							<label for="regCargoTypes" class="form-label small">Типы грузов</label>
+							<textarea id="regCargoTypes" rows="2" class="form-control" placeholder="Электроника, стройматериалы, продукты"></textarea>
+						</div>
+						<button type="submit" class="btn btn-primary w-100 mb-3 py-2">Зарегистрироваться</button>
+						<div class="text-center">
+							<button type="button" id="toLogin" class="btn btn-link text-primary small p-0">Уже есть аккаунт? Войти</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<main class="container py-4">
+			<div class="row justify-content-center mb-5">
+				<div class="col-12 text-center">
+					<div class="bg-light rounded-4 p-4 p-md-5">
+						<h1 class="display-5 fw-bold text-primary mb-3">Gruz</h1>
+						<p class="lead mb-0">Биржа грузоперевозок Беларуси</p>
+						<p class="text-muted">Быстро, надёжно, выгодно</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+                <div class="col-md-2 d-none d-md-block">
+                    <div class="bg-light p-3 rounded-4 text-center" style="height: 450px;">
+                        <img src="https://placehold.co/200x300" class="img-fluid rounded mb-2">
+                        <p class="small text-muted mt-2">Реклама 1</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <h2 class="h5 m-0 fw-bold">Актуальные перевозки</h2>
+                            <p class="text-muted small m-0 mt-1">Последние добавленные грузы и транспорт</p>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr><th class="py-3">Дата</th><th class="py-3">Маршрут</th><th class="py-3">Груз/Транспорт</th><th class="py-3">Стоимость</th</tr>
+                                    </thead>
+                                    <tbody id="tableBody"><tr><td colspan="4" class="text-center text-muted py-4">Загрузка...</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 d-none d-md-block">
+                <div class="bg-light p-3 rounded-4 text-center" style="height: 450px;">
+                    <img src="https://placehold.co/200x300" class="img-fluid rounded mb-2">
+                    <p class="small text-muted mt-2">Реклама 2</p>
+                </div>
+            </div>
+            </div>
+
+			<div class="row mt-5 g-4">
+				<div class="col-md-4">
+					<div class="text-center p-3">
+						<div class="h1 mb-2"><!-- вставить картинку --></div>
+						<h3 class="h6 fw-bold">Поиск грузов</h3>
+						<p class="small text-muted">Найдите подходящий груз для вашего транспорта</p>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="text-center p-3">
+						<div class="h1 mb-2"><!-- вставить картинку --></div>
+						<h3 class="h6 fw-bold">Поиск транспорта</h3>
+						<p class="small text-muted">Найдите машину для перевозки вашего груза</p>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="text-center p-3">
+						<div class="h1 mb-2"><!-- вставить картинку --></div>
+						<h3 class="h6 fw-bold">Безопасные сделки</h3>
+						<p class="small text-muted">Статусная модель и подтверждение перевозок</p>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer class="bg-dark text-white-50 mt-5 py-4">
+			<div class="container text-center">
+				<p class="small m-0">&copy; 2026 Gruz. Платформа для грузоперевозок в Республике Беларусь.</p>
+				<p class="small m-0 mt-1">Надежные перевозки по всей стране</p>
+			</div>
+		</footer>
+
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+		<script src="/js/app.js"></script>
+		<script src="/js/registration.js"></script>
+        <script src="/js/global.js"></script>
+        <script>
+            const adImages = ['/img/2.jpg', '/img/3.jpg', '/img/4.jpg'];
+            let adIndex = 0;
+            setInterval(() => {
+            const leftImg = document.querySelector('.col-md-2:first-child img');
+            const rightImg = document.querySelector('.col-md-2:last-child img');
+            if (leftImg) leftImg.src = adImages[adIndex % adImages.length];
+            if (rightImg) rightImg.src = adImages[(adIndex + 1) % adImages.length];
+            adIndex++;
+            }, 5000);
+        </script>
+	</body>
+</html>

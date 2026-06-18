@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Добавить груз | Gruz</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="/css/main.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/map.js"></script>
+    </head>
+    <body>
+
+        <header class="bg-white border-bottom py-2">
+            <div class="container">
+                <div class="d-flex flex-wrap align-items-center justify-content-between">
+                    <a href="/" class="h3 m-0 fw-bold text-primary text-decoration-none">Gruz</a>
+                    <nav class="d-flex flex-wrap gap-2 align-items-center">
+                        <a href="/" class="nav-link px-3 py-2 rounded-4">Главная</a>
+                        <a href="find.html" class="nav-link px-3 py-2 rounded-4">Найти машину или груз</a>
+                        <a href="add-vehicle.html" class="nav-link px-3 py-2 rounded-4">Добавить машину</a>
+                        <a href="add-cargo.html" class="nav-link px-3 py-2 rounded-4 active">Добавить груз</a>
+                        <a href="requests.html" class="nav-link px-3 py-2 rounded-4">Заявки</a>
+                        <a href="profile.html" class="nav-link px-3 py-2 rounded-4">Личный кабинет</a>
+                        <div id="authButtons" class="d-flex gap-2">
+                            <button id="showLogin" class="btn btn-outline-primary px-3 py-2">Вход</button>
+                            <button id="showRegister" class="btn btn-outline-primary px-3 py-2">Регистрация</button>
+                        </div>
+                        <button id="logoutBtn" class="btn btn-outline-danger px-3 py-2" style="display: none;">Выйти</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="container py-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <h1 class="h3 m-0 fw-bold">Добавить груз</h1>
+                            <p class="text-muted small m-0 mt-1">Создайте новое объявление о грузе для перевозки</p>
+                        </div>
+                        <div class="card-body p-4">
+                            
+                            <div class="bg-light p-3 rounded-3 mb-4">
+                                <h2 class="h6 fw-bold mb-2">Данные из профиля</h2>
+                                <p class="mb-1" id="userCompany">-</p>
+                                <p class="mb-0" id="userPhone">-</p>
+                            </div>
+
+                            <form id="addCargoForm">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Дата перевозки <span class="text-danger">*</span></label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <input type="date" id="dateFrom" class="form-control" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="date" id="dateTo" class="form-control" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Маршрут <span class="text-danger">*</span></label>
+                                    <div class="row g-2">
+                                        <div class="col-md-5">
+                                            <input type="text" id="fromRegion" class="form-control mb-2" placeholder="Область отправления" list="regions">
+                                            <input type="text" id="fromCity" class="form-control" placeholder="Город/пункт отправления">
+                                        </div>
+                                        <div class="col-md-2 text-center d-flex align-items-center justify-content-center">
+                                            <span class="h5 mb-0">→</span>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="toRegion" class="form-control mb-2" placeholder="Область назначения" list="regions">
+                                            <input type="text" id="toCity" class="form-control" placeholder="Город/пункт назначения">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="routeMap" style="height: 350px; border-radius: 16px; margin-bottom: 20px;"></div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Груз <span class="text-danger">*</span></label>
+                                        <input type="text" id="cargoName" class="form-control" placeholder="Например: электроника, стройматериалы" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Масса (тонн)</label>
+                                        <input type="number" id="weight" class="form-control" min="0" step="0.1" placeholder="20.5">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Объем (м³)</label>
+                                        <input type="number" id="volume" class="form-control" min="0" step="0.1" placeholder="45.2">
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Тип кузова</label>
+                                        <select id="bodyType" class="form-select">
+                                            <option value="">Выберите тип</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Вид погрузки</label>
+                                        <select id="loadingType" class="form-select">
+                                            <option value="">Выберите вид</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Паллеты</label>
+                                        <select id="pallets" class="form-select">
+                                            <option value="no">Нет</option>
+                                            <option value="euro">Евро</option>
+                                            <option value="american">Американские</option>
+                                            <option value="other">Другие</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Количество паллет (шт)</label>
+                                        <input type="number" id="palletsCount" class="form-control" min="1">
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Габариты груза (метры)</label>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <input type="number" id="length" class="form-control" min="0" step="0.1" placeholder="Длина">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input type="number" id="width" class="form-control" min="0" step="0.1" placeholder="Ширина">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input type="number" id="height" class="form-control" min="0" step="0.1" placeholder="Высота">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Количество машин</label>
+                                        <input type="number" id="vehiclesCount" class="form-control" min="1" value="1">
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-center">
+                                        <div class="form-check">
+                                            <input type="checkbox" id="roundTrip" class="form-check-input">
+                                            <label for="roundTrip" class="form-check-label">Кругорейс (обратная загрузка)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Стоимость</label>
+                                        <div class="input-group">
+                                            <input type="number" id="cost" class="form-control" min="0" placeholder="15000">
+                                            <select id="currency" class="form-select" style="max-width: 100px;">
+                                                <option value="byn">BYN</option>
+                                                <option value="rub">RUB</option>
+                                                <option value="usd">USD</option>
+                                                <option value="eur">EUR</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-center">
+                                        <div class="form-check">
+                                            <input type="checkbox" id="negotiable" class="form-check-input">
+                                            <label for="negotiable" class="form-check-label">Договорная цена</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Форма оплаты</label>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <div class="form-check">
+                                            <input type="radio" id="paymentCash" name="payment" value="cash" class="form-check-input" checked>
+                                            <label for="paymentCash" class="form-check-label">Наличные</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" id="paymentNoncash" name="payment" value="noncash" class="form-check-input">
+                                            <label for="paymentNoncash" class="form-check-label">Безналичные</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="checkbox" id="vat" class="form-check-input">
+                                            <label for="vat" class="form-check-label">С НДС</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Дата доставки <span class="text-danger">*</span></label>
+                                    <input type="date" id="deliveryDate" class="form-control" required>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Примечание</label>
+                                    <textarea id="notes" rows="3" class="form-control" placeholder="Дополнительная информация о грузе..."></textarea>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Контактные телефоны</label>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <div class="form-check">
+                                            <input type="checkbox" id="phone1" class="form-check-input" checked>
+                                            <label for="phone1" class="form-check-label">+375 (29) 123-45-67</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="checkbox" id="phone2" class="form-check-input">
+                                            <label for="phone2" class="form-check-label">+375 (33) 987-65-43</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="checkbox" id="phone3" class="form-check-input">
+                                            <label for="phone3" class="form-check-label">Добавить другой телефон</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                                    <a href="requests.html" class="btn btn-secondary px-4 py-2">Отмена</a>
+                                    <button type="submit" class="btn btn-primary px-4 py-2">Добавить груз</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <datalist id="regions">
+            <option value="Гродненская обл.">
+            <option value="Минская обл.">
+            <option value="Брестская обл.">
+            <option value="Гомельская обл.">
+            <option value="Могилёвская обл.">
+            <option value="Витебская обл.">
+        </datalist>
+
+        <footer class="bg-dark text-white-50 mt-5 py-4">
+            <div class="container text-center">
+                <p class="small m-0">&copy; 2026 Gruz. Платформа для грузоперевозок в Республике Беларусь.</p>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/js/app.js"></script>
+        <script src="/js/add-cargo.js"></script>
+        <script src="/js/global.js"></script>
+        <script>initMap();</script>
+    </body>
+</html>
